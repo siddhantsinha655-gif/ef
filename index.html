@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>School Portal – Mobile Web App</title>
+  <style>
+    :root{
+      --bg:#0b0f14; --card:#111827; --muted:#6b7280; --text:#e5e7eb; --accent:#22c55e; --accent-2:#3b82f6; --danger:#ef4444; --warn:#f59e0b;
+      --ring: 0 0 0 3px rgba(59,130,246,.25);
+    }
+    [data-theme="light"]{ --bg:#f6f7fb; --card:#ffffff; --muted:#6b7280; --text:#0f172a; --accent:#16a34a; --accent-2:#2563eb; --danger:#dc2626; --warn:#d97706; }
+    *{box-sizing:border-box} html,body{height:100%} body{margin:0;font-family:ui-sans-serif,system-ui,Segoe UI,Roboto,Helvetica,Arial;color:var(--text);background:var(--bg)}
+    .app{display:flex;flex-direction:column;min-height:100dvh;}
+    header{position:sticky;top:0;z-index:10;background:var(--card);display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.06)}
+    header h1{font-size:18px;margin:0}
+    .icon-btn{background:transparent;border:0;color:var(--text);padding:8px;border-radius:12px}
+    .icon-btn:focus{outline:none;box-shadow:var(--ring)}
+    main{flex:1;padding:16px;max-width:980px;margin:0 auto;width:100%}
+    .screen{display:none}
+    .screen.active{display:block}
+    .card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 10px 20px rgba(0,0,0,.08)}
+    .grid{display:grid;gap:12px}
+    .grid.cols-2{grid-template-columns:1fr 1fr}
+    .grid.cols-3{grid-template-columns:1fr 1fr 1fr}
+    .muted{color:var(--muted)}
+    .row{display:flex;gap:10px;align-items:center}
+    input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:transparent;color:var(--text)}
+    textarea{min-height:80px}
+    .btn{display:inline-flex;gap:8px;align-items:center;border:0;border-radius:12px;padding:10px 14px;background:var(--accent-2);color:white;font-weight:600}
+    .btn.secondary{background:var(--accent)}
+    .btn.ghost{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,.12)}
+    .btn.warn{background:var(--warn)}
+    .btn.danger{background:var(--danger)}
+    .btn:disabled{opacity:.6}
+    .list{display:flex;flex-direction:column;gap:10px}
+    .item{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--card);border:1px solid rgba(255,255,255,.06);padding:10px 12px;border-radius:14px}
+    .item .title{font-weight:600}
+    .item small{color:var(--muted)}
+    nav{position:sticky;bottom:0;background:var(--card);border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:space-around;padding:8px;flex-wrap:wrap}
+    nav button{flex:1;border:0;background:transparent;color:var(--text);padding:10px;border-radius:12px}
+    nav button.active{background:rgba(59,130,246,.15)}
+    .pill{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.12)}
+    .kpi{display:grid;gap:12px;grid-template-columns:repeat(4,1fr)}
+    .kpi .card{flex:1;text-align:center}
+    .hidden{display:none}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media (min-width:700px){nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(940px,92%);border-radius:16px}}
+  </style>
+</head>
+<body>
+<div id="app" class="app" data-theme="dark">
+  <header>
+    <h1 id="appTitle">School Portal</h1>
+    <div class="row">
+      <button id="themeBtn" class="icon-btn" title="Toggle theme">🌓</button>
+      <button id="logoutBtn" class="icon-btn hidden" title="Logout">🚪</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- AUTH -->
+    <section id="authScreen" class="screen active">
+      <div class="card">
+        <h2>Welcome</h2>
+        <p class="muted">Create an account or sign in. All data is stored locally per user in your browser.</p>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <form id="loginForm" class="grid" style="flex:1;min-width:260px" autocomplete="on">
+            <input id="loginEmail" type="email" placeholder="Email" required />
+            <input id="loginPass" type="password" placeholder="Password" required />
+            <button class="btn" type="submit">Login</button>
+          </form>
+          <form id="signupForm" class="grid" style="flex:1;min-width:260px" autocomplete="on">
+            <input id="signupName" placeholder="Full name" required />
+            <input id="signupEmail" type="email" placeholder="Email" required />
+            <input id="signupPass" type="password" placeholder="Password (min 6)" minlength="6" required />
+            <button class="btn secondary" type="submit">Create Account</button>
+          </form>
+        </div>
+      </div>
+      <div class="card">
+        <details>
+          <summary>About</summary>
+          <p>This single‑file School Portal includes Students, Teachers, Exams, Attendance, Notices, and Messaging. Everything is functional (add/edit/delete/search/export/import).</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- HOME / DASHBOARD -->
+    <section id="homeScreen" class="screen">
+      <div class="kpi">
+        <div class="card"><div class="muted">Students</div><div id="kpiStudents" style="font-size:24px;font-weight:700">0</div></div>
+        <div class="card"><div class="muted">Teachers</div><div id="kpiTeachers" style="font-size:24px;font-weight:700">0</div></div>
+        <div class="card"><div class="muted">Upcoming Exams</div><div id="kpiExams" style="font-size:24px;font-weight:700">0</div></div>
+        <div class="card"><div class="muted">Notices</div><div id="kpiNotices" style="font-size:24px;font-weight:700">0</div></div>
+      </div>
+
+      <div class="card">
+        <h3>Quick Add</h3>
+        <form id="quickStudent" class="grid cols-3">
+          <input id="quickStudentName" placeholder="Student name" required />
+          <input id="quickStudentClass" placeholder="Class/Grade" required />
+          <button class="btn" type="submit">Add Student</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Upcoming Exams</h3>
+        <div id="upcomingExamList" class="list"></div>
+      </div>
+
+      <div class="card">
+        <h3>Recent Notices</h3>
+        <div id="recentNotices" class="list"></div>
+      </div>
+    </section>
+
+    <!-- STUDENTS -->
+    <section id="studentsScreen" class="screen">
+      <div class="card">
+        <h3>New Student</h3>
+        <form id="studentForm" class="grid cols-3">
+          <input id="studentName" placeholder="Full name" required />
+          <input id="studentClass" placeholder="Class/Grade" required />
+          <input id="studentRoll" placeholder="Roll No." />
+          <button class="btn" type="submit">Add</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <h3>Students</h3>
+          <input id="studentSearch" placeholder="Search by name/class" style="max-width:280px" />
+        </div>
+        <div id="studentsList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- TEACHERS -->
+    <section id="teachersScreen" class="screen">
+      <div class="card">
+        <h3>New Teacher</h3>
+        <form id="teacherForm" class="grid cols-3">
+          <input id="teacherName" placeholder="Full name" required />
+          <input id="teacherSubject" placeholder="Subject" required />
+          <input id="teacherPhone" placeholder="Phone" />
+          <button class="btn" type="submit">Add</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><h3>Teachers</h3>
+          <input id="teacherSearch" placeholder="Search by name/subject" style="max-width:280px" />
+        </div>
+        <div id="teachersList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- EXAMS -->
+    <section id="examsScreen" class="screen">
+      <div class="card">
+        <h3>New Exam</h3>
+        <form id="examForm" class="grid cols-3">
+          <input id="examSubject" placeholder="Subject" required />
+          <input id="examClass" placeholder="Class/Grade" required />
+          <input id="examDate" type="date" required />
+          <input id="examTime" type="time" />
+          <input id="examMax" type="number" min="0" step="1" placeholder="Max Marks" />
+          <button class="btn" type="submit">Add</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Exams</h3>
+        <div id="examsList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- ATTENDANCE -->
+    <section id="attendanceScreen" class="screen">
+      <div class="card">
+        <h3>Mark Attendance</h3>
+        <form id="attendanceForm" class="grid cols-3">
+          <input id="attClass" placeholder="Class/Grade" required />
+          <input id="attDate" type="date" required />
+          <select id="attStudent"></select>
+          <select id="attStatus">
+            <option value="Present">Present</option>
+            <option value="Absent">Absent</option>
+            <option value="Late">Late</option>
+          </select>
+          <button class="btn" type="submit">Save</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <h3>Attendance Records</h3>
+          <input id="attendanceSearch" placeholder="Search by student/class/date" style="max-width:300px" />
+        </div>
+        <div id="attendanceList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- NOTICES -->
+    <section id="noticesScreen" class="screen">
+      <div class="card">
+        <h3>New Notice</h3>
+        <form id="noticeForm" class="grid">
+          <input id="noticeTitle" placeholder="Title" required />
+          <textarea id="noticeBody" placeholder="Write your notice..." required></textarea>
+          <button class="btn" type="submit">Publish</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>All Notices</h3>
+        <div id="noticesList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- MESSAGING -->
+    <section id="messagingScreen" class="screen">
+      <div class="card">
+        <h3>Send Message</h3>
+        <div class="grid">
+          <select id="msgTarget"></select>
+          <div id="msgLog" class="card" style="max-height:220px;overflow:auto"></div>
+          <form id="msgForm" class="row">
+            <input id="msgInput" placeholder="Type a message" required />
+            <button class="btn" type="submit">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS / BACKUP -->
+    <section id="settingsScreen" class="screen">
+      <div class="card">
+        <h3>Profile</h3>
+        <form id="profileForm" class="grid cols-2">
+          <input id="profileName" placeholder="Full name" />
+          <input id="profileEmail" type="email" placeholder="Email" />
+          <button class="btn" type="submit">Save</button>
+          <button id="deleteAccountBtn" class="btn danger" type="button">Delete Account</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Backup & Restore</h3>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <button id="exportBtn" class="btn">Export JSON</button>
+          <label class="btn ghost" for="importFile">Import JSON</label>
+          <input id="importFile" class="sr-only" type="file" accept="application/json" />
+          <button id="resetAllBtn" class="btn warn" type="button">Reset All Data</button>
+        </div>
+        <p class="muted">Exports include students, teachers, exams, attendance, notices and messages for the signed-in user only.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav aria-label="Primary">
+    <button class="nav-btn active" data-route="home">🏠<div class="muted">Home</div></button>
+    <button class="nav-btn" data-route="students">🧑‍🎓<div class="muted">Students</div></button>
+    <button class="nav-btn" data-route="teachers">👩‍🏫<div class="muted">Teachers</div></button>
+    <button class="nav-btn" data-route="exams">📝<div class="muted">Exams</div></button>
+    <button class="nav-btn" data-route="attendance">✅<div class="muted">Attendance</div></button>
+    <button class="nav-btn" data-route="notices">📢<div class="muted">Notices</div></button>
+    <button class="nav-btn" data-route="messaging">💬<div class="muted">Messaging</div></button>
+    <button class="nav-btn" data-route="settings">⚙️<div class="muted">Settings</div></button>
+  </nav>
+</div>
+
+<script>
+(()=>{
+  const $ = sel => document.querySelector(sel);
+  const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+  // STATE & STORAGE
+  const DB_KEY = 'school_portal_db_v1';
+  const THEME_KEY = 'school_portal_theme';
+  const app = { user:null, db: load() };
+
+  function load(){ try{ return JSON.parse(localStorage.getItem(DB_KEY)) || {users:[], data:{}} }catch{ return {users:[], data:{}} } }
+  function save(){ localStorage.setItem(DB_KEY, JSON.stringify(app.db)); updateKPIs(); }
+  function userData(uid){ if(!app.db.data[uid]) app.db.data[uid] = {profile:{}, students:[], teachers:[], exams:[], attendance:[], notices:[], messages:{}}; return app.db.data[uid]; }
+  function uidFromEmail(email){ return email.toLowerCase().trim(); }
+
+  // THEME
+  const root = document.getElementById('app');
+  const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+  root.setAttribute('data-theme', savedTheme);
+  $('#themeBtn').addEventListener('click', ()=>{
+    const next = root.getAttribute('data-theme')==='dark' ? 'light':'dark';
+    root.setAttribute('data-theme', next); localStorage.setItem(THEME_KEY, next);
+  });
+
+  // SIMPLE ROUTER
+  const screens = {
+    auth: $('#authScreen'), home: $('#homeScreen'), students: $('#studentsScreen'), teachers: $('#teachersScreen'), exams: $('#examsScreen'), attendance: $('#attendanceScreen'), notices: $('#noticesScreen'), messaging: $('#messagingScreen'), settings: $('#settingsScreen')
+  };
+  function go(route){ Object.values(screens).forEach(s=>s.classList.remove('active')); (screens[route]||screens.home).classList.add('active'); $$('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.route===route)); if(route!=='auth') $('#logoutBtn').classList.remove('hidden'); }
+  $$('.nav-btn').forEach(b=> b.addEventListener('click',()=>{ if(!app.user){ go('auth'); return;} go(b.dataset.route); renderAll(); location.hash = b.dataset.route; }));
+  window.addEventListener('hashchange', ()=>{ const r = location.hash.replace('#','')||'home'; if(!app.user && r!=='auth'){ go('auth'); } else { go(r); renderAll(); }});
+
+  // AUTH
+  $('#signupForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    const name=$('#signupName').value.trim(); const email=$('#signupEmail').value.trim(); const pass=$('#signupPass').value;
+    if(app.db.users.find(u=>u.email.toLowerCase()===email.toLowerCase())){ alert('Email already registered.'); return; }
+    const uid = uidFromEmail(email);
+    app.db.users.push({uid,email,password:pass});
+    userData(uid).profile = {name,email};
+    save(); login(uid);
+  });
+  $('#loginForm').addEventListener('submit', e=>{
+    e.preventDefault();
+    const email=$('#loginEmail').value.trim(); const pass=$('#loginPass').value;
+    const user = app.db.users.find(u=>u.email.toLowerCase()===email.toLowerCase() && u.password===pass);
+    if(!user){ alert('Invalid credentials.'); return; }
+    login(user.uid);
+  });
+  function login(uid){ app.user = { uid }; $('#authScreen').classList.remove('active'); go('home'); renderAll(); $('#logoutBtn').classList.remove('hidden'); location.hash='home'; }
+  $('#logoutBtn').addEventListener('click', ()=>{ app.user=null; go('auth'); $('#logoutBtn').classList.add('hidden'); location.hash='auth'; });
+
+  // PROFILE
+  $('#profileForm').addEventListener('submit', e=>{ e.preventDefault(); const d=userData(app.user.uid); d.profile.name=$('#profileName').value; d.profile.email=$('#profileEmail').value; save(); alert('Profile saved.'); renderProfile(); });
+  $('#deleteAccountBtn').addEventListener('click', ()=>{
+    if(!confirm('Delete account and all your data?')) return;
+    const uid = app.user.uid; delete app.db.data[uid]; app.db.users = app.db.users.filter(u=>u.uid!==uid); save(); app.user=null; go('auth'); location.hash='auth';
+  });
+
+  // QUICK ADD (Student)
+  $('#quickStudent').addEventListener('submit', e=>{ e.preventDefault(); const d=userData(app.user.uid); d.students.push({id:cid(), name:$('#quickStudentName').value.trim(), class:$('#quickStudentClass').value.trim(), roll:'', created:Date.now()}); save(); e.target.reset(); renderStudents(); updateKPIs(); });
+
+  // STUDENTS
+  $('#studentForm').addEventListener('submit', e=>{ e.preventDefault(); const d=userData(app.user.uid); d.students.push({id:cid(), name:$('#studentName').value.trim(), class:$('#studentClass').value.trim(), roll:$('#studentRoll').value.trim(), created:Date.now()}); save(); e.target.reset(); renderStudents(); });
+  $('#studentSearch').addEventListener('input', renderStudents);
+  function editStudent(id){ const d=userData(app.user.uid); const s=d.students.find(x=>x.id===id); if(!s) return; const name=prompt('Name', s.name); if(name===null) return; const klass=prompt('Class/Grade', s.class); if(klass===null) return; const roll=prompt('Roll', s.roll||''); Object.assign(s,{name, class:klass, roll}); save(); renderStudents(); }
+  function delStudent(id){ const d=userData(app.user.uid); d.students = d.students.filter(x=>x.id!==id); // also cleanup attendance & messages
+    d.attendance = d.attendance.filter(a=>a.studentId!==id); delete d.messages[id]; save(); renderStudents(); renderAttendance(); renderMessagingTargets(); }
+  function renderStudents(){ const d=userData(app.user.uid); const list=$('#studentsList'); const q=($('#studentSearch').value||'').toLowerCase(); list.innerHTML=''; d.students.filter(s=> (s.name.toLowerCase().includes(q) || s.class.toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name)).forEach(s=>{ const el=document.createElement('div'); el.className='item'; el.innerHTML=`
+      <div>
+        <div class="title">${escapeHTML(s.name)} <span class="pill">${escapeHTML(s.class)}</span></div>
+        <small class="muted">Roll ${escapeHTML(s.roll||'-')}</small>
+      </div>
+      <div class="row">
+        <button class="btn ghost">✏️</button>
+        <button class="btn danger">🗑️</button>
+      </div>`; const [editBtn, delBtn] = el.querySelectorAll('button'); editBtn.addEventListener('click', ()=> editStudent(s.id)); delBtn.addEventListener('click', ()=> delStudent(s.id)); list.appendChild(el); }); updateKPIs(); renderMessagingTargets(); renderAttendanceStudentOptions(); }
+
+  // TEACHERS
+  $('#teacherForm').addEventListener('submit', e=>{ e.preventDefault(); const d=userData(app.user.uid); d.teachers.push({id:cid(), name:$('#teacherName').value.trim(), subject:$('#teacherSubject').value.trim(), phone:$('#teacherPhone').value.trim(), created:Date.now()}); save(); e.target.reset(); renderTeachers(); renderMessagingTargets(); });
+  $('#teacherSearch').addEventListener('input', renderTeachers);
+  function editTeacher(id){ const d=userData(app.user.uid); const t=d.teachers.find(x=>x.id===id); if(!t) return; const name=prompt('Name', t.name); if(name===null) return; const subj=prompt('Subject', t.subject); if(subj===null) return; const phone=prompt('Phone', t.phone||''); Object.assign(t,{name: name, subject: subj, phone}); save(); renderTeachers(); renderMessagingTargets(); }
+  function delTeacher(id){ const d=userData(app.user.uid); d.teachers = d.teachers.filter(x=>x.id!==id); delete d.messages[id]; save(); renderTeachers(); renderMessagingTargets(); }
+  function renderTeachers(){ const d=userData(app.user.uid); const list=$('#teachersList'); const q=($('#teacherSearch').value||'').toLowerCase(); list.innerHTML=''; d.teachers.filter(t=> (t.name.toLowerCase().includes(q) || t.subject.toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name)).forEach(t=>{ const el=document.createElement('div'); el.className='item'; el.innerHTML=`
+      <div>
+        <div class="title">${escapeHTML(t.name)} <span class="pill">${escapeHTML(t.subject)}</span></div>
+        <small class="muted">${escapeHTML(t.phone||'')}</small>
+      </div>
+      <div class="row">
+        <a class="btn ghost" href="tel:${t.phone||''}">📞</a>
+        <button class="btn ghost">✏️</button>
+        <button class="btn danger">🗑️</button>
+      </div>`; const [ , editBtn, delBtn] = el.querySelectorAll('a,button'); editBtn.addEventListener('click', ()=> editTeacher(t.id)); delBtn.addEventListener('click', ()=> delTeacher(t.id)); list.appendChild(el); }); updateKPIs(); }
+
+  // EXAMS
+  $('#examForm').addEventListener('submit', e=>{ e.preventDefault(); const d=userData(app.user.uid); d.exams.push({id:cid(), subject:$('#examSubject').value.trim(), class:$('#examClass').value.trim(), date:$('#examDate').value, time:$('#examTime').value, max: parseInt($('#examMax').value||'0',10)}); save(); e.target.reset(); renderExams(); renderUpcomingExams(); });
+  function editExam(id){ const d=userData(app.user.uid); const x=d.exams.find(e=>e.id===id); if(!x) return; const subject=prompt('Subject', x.subject); if(subject===null) return; const klass=prompt('Class/Grade', x.class); if(klass===null) return; const date=prompt('Date YYYY-MM-DD', x.date||''); if(date===null) return; const time=prompt('Time HH:MM', x.time||''); if(time===null) return; const max=parseInt(prompt('Max marks', x.max||0),10); if(isNaN(max)) return; Object.assign(x,{subject, class:klass, date, time, max}); save(); renderExams(); renderUpcomingExams(); }
+  function delExam(id){ const d=userData(app.user.uid); d.exams = d.exams.filter(e=>e.id!==id); save(); renderExams(); renderUpcomingExams(); }
+  function renderExams(){ const d=userData(app.user.uid); const list=$('#examsList'); list.innerHTML=''; d.exams.sort((a,b)=> (a.date||'').localeCompare(b.date||'')); d.exams.forEach(x=>{ const el=document.createElement('div'); el.className='item'; el.innerHTML=`
+      <div>
+        <div class="title">${escapeHTML(x.subject)} <span class="pill">${escapeHTML(x.class)}</span></div>
+        <small class="muted">${x.date || 'No date'} ${x.time?('• '+x.time):''} ${x.max?('• Max '+x.max):''}</small>
+      </div>
+      <div class="row">
+        <button class="btn ghost">✏️</button>
+        <button class="btn danger">🗑️</button>
+      </div>`; const [editBtn, delBtn] = el.querySelectorAll('button'); editBtn.addEventListener('click', ()=> editExam(x.id)); delBtn.addEventListener('click', ()=> delExam(x.id)); list.appendChild(el); }); updateKPIs(); }
+
+  // ATTENDANCE
+  function renderAttendanceStudentOptions(){ const d=userData(app.user.uid); const sel=$('#attStudent'); sel.innerHTML='<option value="">Select student</option>' + d.students.map(s=>`<option value="${s.id}">${escapeHTML(s.name)} (${escapeHTML(s.class)})</option>`).join(''); }
+  $('#attendanceForm').addEventListener('submit', e=>{ e.preventDefault(); const d=userData(app.user.uid); const sid=$('#attStudent').value; if(!sid){ alert('Select student'); return;} d.attendance.push({id:cid(), class:$('#attClass').value.trim(), date:$('#attDate').value, studentId:sid, status:$('#attStatus').value}); save(); e.target.reset(); renderAttendance(); });
+  $('#attendanceSearch').addEventListener('input', renderAttendance);
+  function editAttendance(id){ const d=userData(app.user.uid); const a=d.attendance.find(x=>x.id===id); if(!a) return; const klass=prompt('Class', a.class); if(klass===null) return; const date=prompt('Date YYYY-MM-DD', a.date); if(date===null) return; const status=prompt('Status Present|Absent|Late', a.status); if(status===null) return; Object.assign(a,{class:klass,date,status}); save(); renderAttendance(); }
+  function delAttendance(id){ const d=userData(app.user.uid); d.attendance = d.attendance.filter(x=>x.id!==id); save(); renderAttendance(); }
+  function renderAttendance(){ const d=userData(app.user.uid); const list=$('#attendanceList'); const q=($('#attendanceSearch').value||'').toLowerCase(); list.innerHTML=''; d.attendance.slice().sort((a,b)=> (a.date||'').localeCompare(b.date||'')).forEach(a=>{ const stu=d.students.find(s=>s.id===a.studentId); const row=`${(stu?.name||'').toLowerCase()} ${a.class.toLowerCase()} ${a.date}`; if(q && !row.includes(q)) return; const el=document.createElement('div'); el.className='item'; el.innerHTML=`
+      <div>
+        <div class="title">${escapeHTML(stu?.name||'Unknown')} <span class="pill">${escapeHTML(a.class)}</span></div>
+        <small class="muted">${a.date} • ${a.status}</small>
+      </div>
+      <div class="row">
+        <button class="btn ghost">✏️</button>
+        <button class="btn danger">🗑️</button>
+      </div>`; const [editBtn, delBtn] = el.querySelectorAll('button'); editBtn.addEventListener('click', ()=> editAttendance(a.id)); delBtn.addEventListener('click', ()=> delAttendance(a.id)); list.appendChild(el); }); }
+
+  // NOTICES
+  $('#noticeForm').addEventListener('submit', e=>{ e.preventDefault(); const d=userData(app.user.uid); d.notices.unshift({id:cid(), title:$('#noticeTitle').value.trim(), body:$('#noticeBody').value.trim(), ts:Date.now()}); save(); e.target.reset(); renderNotices(); renderRecentNotices(); });
+  function editNotice(id){ const d=userData(app.user.uid); const n=d.notices.find(x=>x.id===id); if(!n) return; const title=prompt('Title', n.title); if(title===null) return; const body=prompt('Body', n.body); if(body===null) return; Object.assign(n,{title,body}); save(); renderNotices(); renderRecentNotices(); }
+  function delNotice(id){ const d=userData(app.user.uid); d.notices = d.notices.filter(x=>x.id!==id); save(); renderNotices(); renderRecentNotices(); }
+  function renderNotices(){ const d=userData(app.user.uid); const list=$('#noticesList'); list.innerHTML=''; d.notices.forEach(n=>{ const el=document.createElement('div'); el.className='item'; el.innerHTML=`
+      <div>
+        <div class="title">${escapeHTML(n.title)}</div>
+        <small class="muted">${new Date(n.ts).toLocaleString()}</small>
+      </div>
+      <div class="row">
+        <button class="btn ghost">✏️</button>
+        <button class="btn danger">🗑️</button>
+      </div>`; const [editBtn, delBtn] = el.querySelectorAll('button'); editBtn.addEventListener('click', ()=> editNotice(n.id)); delBtn.addEventListener('click', ()=> delNotice(n.id)); el.addEventListener('click', ev=>{ if(ev.target.tagName==='BUTTON') return; alert(n.body); }); list.appendChild(el); }); updateKPIs(); }
+  function renderRecentNotices(){ const d=userData(app.user.uid); const box=$('#recentNotices'); box.innerHTML=''; d.notices.slice(0,5).forEach(n=>{ const el=document.createElement('div'); el.className='item'; el.innerHTML=`<div class="title">${escapeHTML(n.title)}</div><small class="muted">${new Date(n.ts).toLocaleString()}</small>`; box.appendChild(el); }); }
+
+  // MESSAGING
+  function renderMessagingTargets(){ const d=userData(app.user.uid); const sel=$('#msgTarget'); const groups=[
+    ...d.students.map(s=>({id:s.id, label:`Student: ${s.name} (${s.class})`})),
+    ...d.teachers.map(t=>({id:t.id, label:`Teacher: ${t.name} (${t.subject})`}))
+  ]; sel.innerHTML = '<option value="">Select recipient</option>' + groups.map(g=>`<option value="${g.id}">${escapeHTML(g.label)}</option>`).join(''); renderMsgLog(); }
+  $('#msgForm').addEventListener('submit', e=>{ e.preventDefault(); const d=userData(app.user.uid); const to=$('#msgTarget').value; if(!to){ alert('Select recipient'); return;} d.messages[to]=d.messages[to]||[]; d.messages[to].push({id:cid(), text:$('#msgInput').value, ts:Date.now(), from: app.user.uid}); save(); e.target.reset(); renderMsgLog(); });
+  $('#msgTarget').addEventListener('change', renderMsgLog);
+  function renderMsgLog(){ const d=userData(app.user.uid); const to=$('#msgTarget').value; const log=$('#msgLog'); log.innerHTML=''; if(!to) return; const msgs=(d.messages[to]||[]).sort((a,b)=>a.ts-b.ts); msgs.forEach(m=>{ const div=document.createElement('div'); div.style.margin='6px 0'; div.innerHTML=`<div class="pill" style="display:inline-block">${new Date(m.ts).toLocaleTimeString()}</div><div>${escapeHTML(m.text)}</div>`; log.appendChild(div); }); log.scrollTop=log.scrollHeight; }
+
+  // DASHBOARD helpers
+  function renderUpcomingExams(){ const d=userData(app.user.uid); const box=$('#upcomingExamList'); const now=new Date(); const list=d.exams.filter(e=> e.date && new Date(e.date)>=new Date(now.toDateString())).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5); box.innerHTML=''; if(list.length===0){ box.innerHTML='<div class="muted">No upcoming exams</div>'; return; } list.forEach(x=>{ const el=document.createElement('div'); el.className='item'; el.innerHTML=`<div class="title">${escapeHTML(x.subject)}</div><small class="muted">${x.class} • ${x.date} ${x.time||''}</small>`; box.appendChild(el); }); }
+
+  // BACKUP
+  $('#exportBtn').addEventListener('click', ()=>{ const uid=app.user.uid; const blob=new Blob([JSON.stringify(userData(uid),null,2)], {type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=`school_backup_${uid}.json`; a.click(); URL.revokeObjectURL(url); });
+  $('#importFile').addEventListener('change', e=>{ const file=e.target.files[0]; if(!file) return; const reader=new FileReader(); reader.onload=()=>{ try{ const obj=JSON.parse(reader.result); app.db.data[app.user.uid]=obj; save(); renderAll(); alert('Import complete!'); }catch{ alert('Invalid file'); } }; reader.readAsText(file); });
+  $('#resetAllBtn').addEventListener('click', ()=>{ if(!confirm('Reset ALL your data (students, teachers, exams, attendance, notices, messages)?')) return; app.db.data[app.user.uid] = {profile:{}, students:[], teachers:[], exams:[], attendance:[], notices:[], messages:{}}; save(); renderAll(); });
+
+  // RENDERERS
+  function renderProfile(){ const d=userData(app.user.uid); $('#profileName').value=d.profile.name||''; $('#profileEmail').value=d.profile.email||''; }
+  function updateKPIs(){ if(!app.user) return; const d=userData(app.user.uid); $('#kpiStudents').textContent = d.students.length; $('#kpiTeachers').textContent = d.teachers.length; $('#kpiExams').textContent = d.exams.filter(e=> e.date && new Date(e.date)>=new Date(new Date().toDateString())).length; $('#kpiNotices').textContent = d.notices.length; }
+  function renderAll(){ if(!app.user) return; renderProfile(); renderStudents(); renderTeachers(); renderExams(); renderAttendance(); renderNotices(); renderRecentNotices(); renderUpcomingExams(); renderMessagingTargets(); updateKPIs(); }
+
+  // UTILS
+  function cid(){ return Math.random().toString(36).slice(2)+Date.now().toString(36); }
+  function escapeHTML(s){ return (s||'').replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m])); }
+
+  // INIT
+  if(location.hash==='#auth') go('auth'); else go('auth');
+})();
+</script>
+</body>
+</html>
